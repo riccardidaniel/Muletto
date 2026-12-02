@@ -11,14 +11,23 @@ public class SollevatoreSemplice : MonoBehaviour
     public KeyCode tasto = KeyCode.E;
     public string tagBancale = "Bancale";
     public float altezzaMassima = 0.8f;
-    public float altezzaMinima = -0.06f;
+    public float altezzaMinima = -2.333102e-12f;
     public float velocitaMovimento = 2f;
 
     private bool forcheAlzate = false;
-    private float altezzaAttuale = 0f;
+    private float altezzaAttuale;
 
     private Transform bancaleInZona;
     private Transform bancaleAgganciato;
+    private Transform genitoreOriginaleBancale;
+
+    private void Awake()
+    {
+        altezzaAttuale = altezzaMinima;
+        MuoviLocale(forcaSinistra, altezzaAttuale);
+        MuoviLocale(forcaDestra, altezzaAttuale);
+        MuoviLocale(gata, altezzaAttuale);
+    }
 
     private void OnTriggerEnter(Collider other)
     {
@@ -49,44 +58,67 @@ public class SollevatoreSemplice : MonoBehaviour
         {
             if (!forcheAlzate)
             {
-                if (bancaleInZona != null)
+                if (bancaleInZona != null && bancaleAgganciato == null)
                 {
-                    bancaleAgganciato = bancaleInZona;
-                    Rigidbody rb = bancaleAgganciato.GetComponent<Rigidbody>();
-                    if (rb != null) rb.isKinematic = true;
+                    AgganciaBancale(bancaleInZona);
                 }
                 forcheAlzate = true;
             }
             else
             {
+                SganciaBancale();
                 forcheAlzate = false;
             }
         }
 
         float altezzaDesiderata = forcheAlzate ? altezzaMassima : altezzaMinima;
-        float nuovaAltezza = Mathf.MoveTowards(
+        altezzaAttuale = Mathf.MoveTowards(
             altezzaAttuale,
             altezzaDesiderata,
             velocitaMovimento * Time.deltaTime
         );
-        float delta = nuovaAltezza - altezzaAttuale;
-        altezzaAttuale = nuovaAltezza;
 
         MuoviLocale(forcaSinistra, altezzaAttuale);
         MuoviLocale(forcaDestra, altezzaAttuale);
         MuoviLocale(gata, altezzaAttuale);
+    }
 
-        if (bancaleAgganciato != null)
+    private void AgganciaBancale(Transform bancale)
+    {
+        bancaleAgganciato = bancale;
+        genitoreOriginaleBancale = bancaleAgganciato.parent;
+
+        Rigidbody rb = bancaleAgganciato.GetComponent<Rigidbody>();
+        if (rb != null)
         {
-            bancaleAgganciato.position += transform.up * delta;
-
-            if (!forcheAlzate && Mathf.Approximately(altezzaAttuale, altezzaMinima))
-            {
-                Rigidbody rb = bancaleAgganciato.GetComponent<Rigidbody>();
-                if (rb != null) rb.isKinematic = false;
-                bancaleAgganciato = null;
-            }
+            rb.linearVelocity = Vector3.zero;
+            rb.angularVelocity = Vector3.zero;
+            rb.isKinematic = true;
         }
+
+        Transform supporto = gata != null ? gata : forcaSinistra;
+        if (supporto != null)
+        {
+            bancaleAgganciato.SetParent(supporto, true);
+        }
+    }
+
+    private void SganciaBancale()
+    {
+        if (bancaleAgganciato == null) return;
+
+        bancaleAgganciato.SetParent(genitoreOriginaleBancale, true);
+
+        Rigidbody rb = bancaleAgganciato.GetComponent<Rigidbody>();
+        if (rb != null)
+        {
+            rb.isKinematic = false;
+            rb.linearVelocity = Vector3.zero;
+            rb.angularVelocity = Vector3.zero;
+        }
+
+        bancaleAgganciato = null;
+        genitoreOriginaleBancale = null;
     }
 
     private void MuoviLocale(Transform t, float y)
