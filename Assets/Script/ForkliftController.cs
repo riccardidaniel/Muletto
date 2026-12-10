@@ -28,4 +28,4 @@ public class ForkliftController : MonoBehaviour
         // Ruota attorno all'asse Y locale (sinistra / destra)
         transform.Rotate(Vector3.up * turnInput * turnSpeed * Time.deltaTime, Space.Self);
     }
-}
+}   

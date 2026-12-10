@@ -14,7 +14,6 @@ public class SollevatoreSemplice : MonoBehaviour
     public float altezzaMinima = -2.333102e-12f;
     public float velocitaMovimento = 2f;
 
-    private bool forcheAlzate = false;
     private float altezzaAttuale;
 
     private Transform bancaleInZona;
@@ -54,40 +53,35 @@ public class SollevatoreSemplice : MonoBehaviour
 
     private void Update()
     {
-        // Stick destro: su = alza, giù = abbassa
-        float stick = OVRInput.Get(OVRInput.Axis2D.SecondaryThumbstick).y;
-        bool alza = stick > 0.7f;
-        bool abbassa = stick < -0.7f;
+        // Stick destro: su = alza, giù = abbassa, rilasciato = ferme
+        float stick = OVRInput.Get(OVRInput.Axis2D.SecondaryThumbstick, OVRInput.Controller.Touch).y;
+        if (Mathf.Abs(stick) < 0.2f) stick = 0f;
 
-        // Tasto E, solo per provare nell'editor
-        if (Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)
+        // Tasti E (alza) e Q (abbassa), solo per provare nell'editor
+        if (Keyboard.current != null)
         {
-            alza = !forcheAlzate;
-            abbassa = forcheAlzate;
+            if (Keyboard.current.eKey.isPressed) stick = 1f;
+            if (Keyboard.current.qKey.isPressed) stick = -1f;
         }
 
-        if (alza && !forcheAlzate)
-        {
-            if (bancaleInZona != null && bancaleAgganciato == null)
-                AgganciaBancale(bancaleInZona);
-            forcheAlzate = true;
-        }
-        else if (abbassa && forcheAlzate)
-        {
-            SganciaBancale();
-            forcheAlzate = false;
-        }
+        // Appena le forche salgono, aggancia il bancale in zona
+        if (stick > 0f && bancaleInZona != null && bancaleAgganciato == null)
+            AgganciaBancale(bancaleInZona);
 
-        float altezzaDesiderata = forcheAlzate ? altezzaMassima : altezzaMinima;
-        altezzaAttuale = Mathf.MoveTowards(
-            altezzaAttuale,
-            altezzaDesiderata,
-            velocitaMovimento * Time.deltaTime
+        altezzaAttuale = Mathf.Clamp(
+            altezzaAttuale + stick * velocitaMovimento * Time.deltaTime,
+            altezzaMinima,
+            altezzaMassima
         );
 
         MuoviLocale(forcaSinistra, altezzaAttuale);
         MuoviLocale(forcaDestra, altezzaAttuale);
         MuoviLocale(gata, altezzaAttuale);
+
+        // Sgancia col tasto A, oppure da solo quando le forche toccano il fondo
+        bool aFondo = stick < 0f && altezzaAttuale <= altezzaMinima + 0.01f;
+        if (OVRInput.GetDown(OVRInput.RawButton.A) || aFondo)
+            SganciaBancale();
     }
 
     private void AgganciaBancale(Transform bancale)
