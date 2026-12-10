@@ -4,5 +4,10 @@
 EditorBuildSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 2
-  m_Scenes: []
-  m_configObjects: {}
+  m_Scenes:
+  - enabled: 1
+    path: Assets/Muletto.unity
+    guid: e10eb1a9d1a4e3047932a92b85baca35
+  m_configObjects:
+    com.unity.xr.management.loader_settings: {fileID: 11400000, guid: c64b4406350e3bd4fa8247af26df5f68, type: 2}
+    com.unity.xr.openxr.settings4: {fileID: 11400000, guid: 72061c62e360a754d849d690af4b375d, type: 2}

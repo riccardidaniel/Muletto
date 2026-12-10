@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class SollevatoreSemplice : MonoBehaviour
 {
@@ -8,7 +9,6 @@ public class SollevatoreSemplice : MonoBehaviour
     public Transform gata;
 
     [Header("Impostazioni")]
-    public KeyCode tasto = KeyCode.E;
     public string tagBancale = "Bancale";
     public float altezzaMassima = 0.8f;
     public float altezzaMinima = -2.333102e-12f;
@@ -54,21 +54,28 @@ public class SollevatoreSemplice : MonoBehaviour
 
     private void Update()
     {
-        if (Input.GetKeyDown(tasto))
+        // Stick destro: su = alza, giù = abbassa
+        float stick = OVRInput.Get(OVRInput.Axis2D.SecondaryThumbstick).y;
+        bool alza = stick > 0.7f;
+        bool abbassa = stick < -0.7f;
+
+        // Tasto E, solo per provare nell'editor
+        if (Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)
         {
-            if (!forcheAlzate)
-            {
-                if (bancaleInZona != null && bancaleAgganciato == null)
-                {
-                    AgganciaBancale(bancaleInZona);
-                }
-                forcheAlzate = true;
-            }
-            else
-            {
-                SganciaBancale();
-                forcheAlzate = false;
-            }
+            alza = !forcheAlzate;
+            abbassa = forcheAlzate;
+        }
+
+        if (alza && !forcheAlzate)
+        {
+            if (bancaleInZona != null && bancaleAgganciato == null)
+                AgganciaBancale(bancaleInZona);
+            forcheAlzate = true;
+        }
+        else if (abbassa && forcheAlzate)
+        {
+            SganciaBancale();
+            forcheAlzate = false;
         }
 
         float altezzaDesiderata = forcheAlzate ? altezzaMassima : altezzaMinima;

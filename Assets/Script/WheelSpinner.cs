@@ -1,11 +1,10 @@
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 public class WheelSpinner : MonoBehaviour
 {
     [Header("Rotazione sul centro")]
     public float spinSpeed = 360f;
-    public float turnSpinFactor = 0.6f; // Quanto girano le ruote quando premi A/D
+    public ForkliftController muletto;
     public Vector3 rotationAxis = Vector3.right; // Prova (1,0,0), (0,1,0) o (0,0,1)
     public bool invertDirection = false;
 
@@ -26,19 +25,9 @@ public class WheelSpinner : MonoBehaviour
 
     void Update()
     {
-        if (Keyboard.current == null) return;
+        if (muletto == null) return;
 
-        float moveInput = 0f;
-        if (Keyboard.current.wKey.isPressed || Keyboard.current.upArrowKey.isPressed) moveInput += 1f;
-        if (Keyboard.current.sKey.isPressed || Keyboard.current.downArrowKey.isPressed) moveInput -= 1f;
-
-        float turnInput = 0f;
-        if (Keyboard.current.dKey.isPressed || Keyboard.current.rightArrowKey.isPressed) turnInput += 1f;
-        if (Keyboard.current.aKey.isPressed || Keyboard.current.leftArrowKey.isPressed) turnInput -= 1f;
-
-        // Combina avanzamento/retromarcia e rotazione del mezzo
-        float driveFactor = moveInput + (turnInput * turnSpinFactor);
-
+        float driveFactor = muletto.Marcia;
         if (Mathf.Approximately(driveFactor, 0f)) return;
 
         float dir = invertDirection ? -1f : 1f;
